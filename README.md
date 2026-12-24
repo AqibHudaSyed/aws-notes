@@ -1,6 +1,6 @@
 # AWS Notes
 
-My AWS notes in simple English. I am learning AWS with a focus on cloud security, so every topic also has a short security view.
+I am learning AWS with a focus on cloud security, so every topic also has a short security view.
 
 ## Solutions Architect Associate
 
