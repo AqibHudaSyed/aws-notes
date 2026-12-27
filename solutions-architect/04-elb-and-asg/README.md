@@ -58,7 +58,7 @@ ALB      --> [web-sg: allow 80 from alb-sg only]    --> EC2
 
 Users cannot skip the load balancer and open the EC2 IP directly.
 
-See also: [02-ec2.md](02-ec2.md)
+See also: [02-ec2](../02-ec2/README.md)
 
 ---
 
@@ -257,7 +257,7 @@ Target tracking creates two **CloudWatch alarms**. Example with target 40%: `Ala
 
 **Scale faster:** use a ready AMI, and turn on **detailed monitoring** (metrics every 1 minute).
 
-See also: [03-ec2-storage.md](03-ec2-storage.md)
+See also: [03-ec2-storage](../03-ec2-storage/README.md)
 
 ---
 
@@ -295,90 +295,7 @@ See also: [03-ec2-storage.md](03-ec2-storage.md)
 
 ---
 
-## 14. Lab: ALB + ASG with security group chaining (1 hour)
-
-The role `lab-ec2-ssm-role` comes from the lab in [02-ec2.md](02-ec2.md).
-
-**Part A: Two security groups**
-
-| Name | Inbound rule |
-|---|---|
-| `lab-alb-sg` | HTTP 80 from `0.0.0.0/0` |
-| `lab-asg-web-sg` | HTTP 80 from **`lab-alb-sg`** only |
-
-**Part B: Launch template `lab-web-template`**
-
-Amazon Linux 2023, `t3.micro`, no key pair, security group `lab-asg-web-sg`, IAM instance profile `lab-ec2-ssm-role`, metadata V2 only. User data:
-
-```bash
-#!/bin/bash
-dnf install -y httpd
-systemctl enable --now httpd
-echo "<h1>Hello World from $(hostname -f)</h1>" > /var/www/html/index.html
-```
-
-**Part C: Target group and ALB**
-
-1. Target group `lab-tg`: type Instances, HTTP 80, health check path `/`. Do not register any target.
-2. ALB `lab-alb`: internet-facing, choose at least 2 AZs, security group `lab-alb-sg` only (remove the default one), listener HTTP 80 to `lab-tg`.
-
-**Part D: ASG `lab-asg`**
-
-1. Use `lab-web-template` and choose the same AZs as the ALB.
-2. Attach to the existing target group `lab-tg`.
-3. Turn on **Elastic Load Balancing health checks**.
-4. Desired 2, Min 1, Max 3.
-5. Add a target tracking policy: average CPU, target 40.
-
-Wait until both targets are **healthy** in `lab-tg`.
-
-**Part E: Test load balancing and the security group**
-
-```console
-$ curl http://lab-alb-123456789.ap-south-1.elb.amazonaws.com
-<h1>Hello World from ip-172-31-5-10.ap-south-1.compute.internal</h1>
-
-$ curl http://lab-alb-123456789.ap-south-1.elb.amazonaws.com
-<h1>Hello World from ip-172-31-20-44.ap-south-1.compute.internal</h1>
-
-Now try the EC2 public IP directly:
-$ curl --max-time 5 http://13.233.10.20
-curl: (28) Connection timed out after 5002 milliseconds
-```
-
-The name changes, so load balancing works. The direct IP times out, so the chaining works.
-
-**Part F: Self healing**
-
-Terminate one instance yourself. In **ASG > Activity**, a new one is launched in a few minutes.
-
-**Part G: Auto scaling**
-
-Connect to an instance with Session Manager and keep its CPU busy:
-
-```console
-sh-5.2$ yes > /dev/null &
-sh-5.2$ yes > /dev/null &
-```
-
-After some minutes, check **ASG > Activity**. The group should scale out if the **average** CPU of all instances goes above 40%. Then stop the load:
-
-```console
-sh-5.2$ pkill yes
-```
-
-Scale in takes around 15 minutes or more.
-
-**Clean up, in this order**
-
-1. Delete the **ASG** first. If you only terminate the instances, the ASG will create them again.
-2. Delete the ALB, because it is charged every hour.
-3. Delete the target group and launch template.
-4. Delete `lab-asg-web-sg` first, then `lab-alb-sg`, because the first one refers to the second.
-
----
-
-## 15. Quick check
+## 14. Quick check
 
 1. A game server uses UDP and needs very low latency. Which load balancer?
 2. The web server log shows only private IPs. How do you get the user IP?
@@ -400,7 +317,7 @@ Scale in takes around 15 minutes or more.
 
 ---
 
-## 16. Glossary
+## 15. Glossary
 
 | Term | Definition | Simple version |
 |---|---|---|
