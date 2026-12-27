@@ -228,22 +228,9 @@ hello world
 
 ---
 
-## 10. Exam keywords
+## 10. Exam topics
 
-| If the question says | Think |
-|---|---|
-| Move a volume to another AZ | **Snapshot**, then create a volume there |
-| Copy a server to another Region | **Copy the AMI** |
-| Shared files, Linux, many AZs | **EFS** |
-| Shared files, Windows | **FSx for Windows** |
-| Highest IOPS, temporary data | **Instance store** |
-| Database needs more than 80,000 IOPS | **io2 Block Express** |
-| Big data or logs, low cost, high throughput | **st1** |
-| Rarely used, lowest cost block storage | **sc1** |
-| Same volume on many instances | **io1 or io2 Multi-Attach**, same AZ |
-| Snapshots cheaper, slow restore is fine | **Snapshot Archive** |
-| Protect from accidental snapshot delete | **Recycle Bin** |
-| No delay on first use of a restored volume | **Fast Snapshot Restore** |
+[Exam topics: EC2 storage](EXAM-TOPICS/README.md)
 
 ---
 
@@ -258,27 +245,7 @@ hello world
 
 ---
 
-## 12. Quick check
-
-1. Your instance in AZ a failed. How do you use its EBS data in AZ b?
-2. You terminated an instance that had a root volume and one extra volume, with default settings. What is left?
-3. WordPress runs on Linux instances in 3 AZs and needs shared images. Which storage?
-4. Which two EBS types cannot be boot volumes?
-5. Can you enable encryption on an existing unencrypted volume directly?
-
-<details>
-<summary>Answers</summary>
-
-1. Take a snapshot and create a new volume from it in AZ b.
-2. Only the extra volume.
-3. EFS.
-4. st1 and sc1.
-5. No. Use a snapshot, then an encrypted copy, then a new volume.
-</details>
-
----
-
-## 13. Glossary
+## 12. Glossary
 
 | Term | Definition | Simple version |
 |---|---|---|
