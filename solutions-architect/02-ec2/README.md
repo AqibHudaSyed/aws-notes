@@ -116,7 +116,7 @@ db-sg   attached to database
 
 Any instance with `web-sg` can reach the database, whatever its IP is. This is better than IP rules, because IPs change when servers are replaced.
 
-See also: [04-elb-and-asg.md](04-elb-and-asg.md)
+See also: [04-elb-and-asg](../04-elb-and-asg/README.md)
 
 **Ports to remember**
 
@@ -162,7 +162,7 @@ ec2-user
 
 ## 6. IAM role for EC2
 
-See also: [01-iam-and-cli.md](01-iam-and-cli.md)
+See also: [01-iam-and-cli](../01-iam-and-cli/README.md)
 
 Never run `aws configure` with your own keys on an EC2 instance. Anyone who can log in to that server can read them.
 
@@ -179,9 +179,9 @@ $ aws iam list-users
     "Users": [
         {
             "Path": "/",
-            "UserName": "admin-user",
+            "UserName": "aqib_dec",
             "UserId": "AIDACKCEVSQ6C2EXAMPLE",
-            "Arn": "arn:aws:iam::111122223333:user/admin-user",
+            "Arn": "arn:aws:iam::111122223333:user/aqib_dec",
             "CreateDate": "2026-12-25T06:10:00+00:00"
         }
     ]
@@ -365,72 +365,7 @@ Uptime continues and does not start from zero. This shows the OS was only frozen
 
 ---
 
-## 15. Lab: EC2 with no SSH port and no access keys (45 min)
-
-**Part A: Role**
-
-IAM > Roles > Create role > AWS service > EC2 > attach `AmazonSSMManagedInstanceCore`. Name: `lab-ec2-ssm-role`.
-
-**Part B: Launch**
-
-| Setting | Value |
-|---|---|
-| Name | `lab-web` |
-| AMI | Amazon Linux 2023 |
-| Type | `t3.micro` |
-| Key pair | Proceed without a key pair |
-| Security group | New `lab-web-sg`, allow **HTTP 80** from My IP. **No SSH rule** |
-| Advanced > IAM instance profile | `lab-ec2-ssm-role` |
-| Advanced > Metadata version | V2 only (token required) |
-| Advanced > User data | The user data script from part 2 of this page |
-
-**Part C: Test the website**
-
-Wait 2 minutes and open `http://<public-ip>`. You should see Hello World.
-
-Now delete the port 80 rule and refresh. The page keeps loading and times out. Add the rule back and it works again. This is the timeout rule from part 4 of this page.
-
-**Part D: Log in without SSH**
-
-Select the instance > **Connect** > **Session Manager** > Connect. If it is not ready, wait a few minutes.
-
-```console
-sh-5.2$ whoami
-ssm-user
-
-sh-5.2$ aws sts get-caller-identity
-{
-    "UserId": "AROACKCEVSQ6C2EXAMPLE:i-0abc123def4567890",
-    "Account": "111122223333",
-    "Arn": "arn:aws:sts::111122223333:assumed-role/lab-ec2-ssm-role/i-0abc123def4567890"
-}
-```
-
-`assumed-role` in the ARN proves that the server is using a role and not saved keys.
-
-**Part E: See least privilege and IMDSv2**
-
-```console
-sh-5.2$ aws iam list-users
-An error occurred (AccessDenied) when calling the ListUsers operation: User: arn:aws:sts::111122223333:assumed-role/lab-ec2-ssm-role/i-0abc123def4567890 is not authorized to perform: iam:ListUsers on resource: arn:aws:iam::111122223333:user/ because no identity-based policy allows the iam:ListUsers action
-
-Old way (IMDSv1), without a token:
-sh-5.2$ curl -s -o /dev/null -w "%{http_code}\n" http://169.254.169.254/latest/meta-data/
-401
-
-IMDSv2, with a token:
-sh-5.2$ TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
-sh-5.2$ curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id
-i-0abc123def4567890
-```
-
-`401` means IMDSv1 is blocked. That is what we want.
-
-**Clean up:** terminate the instance. After that, delete `lab-web-sg`. Keep the role, the ELB and ASG lab uses it again.
-
----
-
-## 16. Quick check
+## 15. Quick check
 
 1. A nightly image processing job can restart if it stops. Cheapest option?
 2. You terminated Spot Instances but new ones keep starting. Why?
@@ -452,7 +387,7 @@ i-0abc123def4567890
 
 ---
 
-## 17. Glossary
+## 16. Glossary
 
 | Term | Definition | Simple version |
 |---|---|---|
