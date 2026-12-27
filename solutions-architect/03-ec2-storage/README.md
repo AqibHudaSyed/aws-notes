@@ -114,6 +114,8 @@ A disk physically inside the host server.
 
 - gp3 always starts with 3,000 IOPS and 125 MiB/s. You can raise IOPS and throughput **separately from size**.
 - gp2 IOPS are **linked to size**: 3 IOPS per GiB. Small volumes can burst to 3,000. The maximum of 16,000 comes at about 5,334 GiB.
+- For io1 you can set up to 50 IOPS per GiB, and for io2 Block Express up to 1,000 IOPS per GiB.
+- For more than 32,000 IOPS on one volume, use an instance built on the AWS Nitro System.
 
 **Only SSD types can be boot volumes.** HDD types (st1, sc1) cannot.
 
@@ -168,6 +170,7 @@ EFS = Elastic File System. A managed NFS that many instances use together.
 - Works across **many AZs**, through one mount target in each AZ.
 - **Linux only** (POSIX). It does not work with Windows.
 - No capacity planning. It grows and shrinks automatically and you pay for what you use.
+- It can grow to petabytes and serve thousands of clients at the same time.
 - Costs about 3 times more than gp2 per GB.
 - Access is controlled by a security group. NFS uses port **2049**.
 - Encryption at rest uses KMS.
