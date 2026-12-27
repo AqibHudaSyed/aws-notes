@@ -261,24 +261,9 @@ See also: [03-ec2-storage](../03-ec2-storage/README.md)
 
 ---
 
-## 12. Exam keywords
+## 12. Exam topics
 
-| If the question says | Think |
-|---|---|
-| Route by URL path or host name | **ALB** |
-| Microservices, containers, one load balancer | **ALB** |
-| UDP, millions of requests, lowest latency | **NLB** |
-| Static or Elastic IP on the load balancer | **NLB** |
-| Static IP **and** path routing | **NLB in front of ALB** |
-| Third party firewall for all traffic, GENEVE 6081 | **GWLB** |
-| Many domains with HTTPS on one load balancer | **SNI** on ALB or NLB |
-| Find the real client IP behind an ALB | `X-Forwarded-For` |
-| Users get logged out randomly | **Sticky sessions**, or keep sessions in ElastiCache |
-| App crashed, but ASG does not replace the instance | Turn on **ELB health check** in the ASG |
-| Requests cut when instances are removed | Increase **deregistration delay** |
-| Load rises every Monday at 9 AM | **Scheduled scaling** |
-| Keep CPU around 50% | **Target tracking** |
-| Survive an AZ failure | **Multi-AZ** ASG and ELB |
+[Exam topics: ELB and ASG](EXAM-TOPICS/README.md)
 
 ---
 
@@ -295,29 +280,7 @@ See also: [03-ec2-storage](../03-ec2-storage/README.md)
 
 ---
 
-## 14. Quick check
-
-1. A game server uses UDP and needs very low latency. Which load balancer?
-2. The web server log shows only private IPs. How do you get the user IP?
-3. You need 3 HTTPS sites with different certificates on one load balancer. What makes it possible?
-4. Apache stopped on an instance, but the ASG did nothing. Why?
-5. An NLB has 2 targets in AZ 1 and 8 in AZ 2. Default settings. Is the load even?
-6. Which scaling policy is best for a sale that starts at 12 AM on Friday?
-
-<details>
-<summary>Answers</summary>
-
-1. NLB.
-2. Read the `X-Forwarded-For` header.
-3. SNI, with an ALB or NLB.
-4. The ASG is using only EC2 health checks. Turn on ELB health checks.
-5. No. Cross-zone load balancing is off by default on an NLB.
-6. Scheduled scaling.
-</details>
-
----
-
-## 15. Glossary
+## 14. Glossary
 
 | Term | Definition | Simple version |
 |---|---|---|
