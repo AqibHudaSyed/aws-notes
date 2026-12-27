@@ -43,6 +43,8 @@ What you choose at launch:
 
 **User data** installs updates and software automatically. It runs with root rights, so `sudo` is not needed. More work in the script means a slower boot.
 
+A **launch template** saves all these choices, so you can launch the same setup again. Auto Scaling groups, EC2 Fleet and Spot requests can use it.
+
 > **Note:** many tutorials still use Amazon Linux 2. Its support ended on 30 June 2026. Use **Amazon Linux 2023**. It uses `dnf` in place of `yum`.
 
 ```bash
@@ -78,6 +80,7 @@ Name format: **`m5.2xlarge`** = `m` family, `5` generation, `2xlarge` size.
 | **Memory optimized** | R, X, Z | In-memory databases, caches, real time big data | High RAM |
 | **Storage optimized** | I, D, H | OLTP databases, data warehouse, distributed file systems | High local disk I/O |
 | **Accelerated computing** | P, G | GPU work | GPU |
+| **HPC optimized** | Hpc | Large scientific and simulation jobs | HPC at low cost |
 
 Easy way to remember: **C** = CPU, **R** = RAM, **I** = I/O, **M** = mixed, balanced.
 
@@ -95,6 +98,8 @@ A security group controls traffic going in and out of an instance.
 - Default: all **inbound is blocked**, all **outbound is allowed**.
 - it is **stateful**. If a request is allowed in, the reply is automatically allowed out.
 - One security group can be used on many instances, and one instance can have many security groups. The rules add up.
+- Keep a separate security group only for SSH, so it is easy to review.
+- Rules work for IPv4 and IPv6. Anywhere is `0.0.0.0/0` for IPv4 and `::/0` for IPv6.
 - It is tied to one **Region and VPC**.
 - It works outside the instance. Blocked traffic never reaches the OS.
 - The source can be an IP range or **another security group**.
@@ -239,6 +244,8 @@ IAM changes can take a short time to apply. If you still see AccessDenied after 
 | One-time | Request is finished, nothing comes back |
 | Persistent | Request opens again and starts a new instance |
 
+A request can also have a valid from and a valid until time. You can cancel it only when it is `open`, `active` or `disabled`.
+
 **Exam tip: how to stop Spot for good.** Cancelling a request does **not** terminate running instances. The right order is:
 
 1. Cancel the Spot **request**.
@@ -271,6 +278,7 @@ In the wrong order, a persistent request will start new instances again.
 
 - **Private ranges:** `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`.
 - Private machines reach the internet through a NAT device and an internet gateway.
+- IPv4 is still the most used. AWS also supports IPv6, which has far more addresses.
 - You cannot SSH to a private IP from home unless you have a VPN or similar connection.
 - **Elastic IP** = a fixed public IPv4 that you hold until you release it. Limit is **5 per Region** by default, and it can be increased.
 - It can be moved quickly to another instance if one fails.
