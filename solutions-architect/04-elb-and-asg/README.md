@@ -22,6 +22,7 @@ Command outputs are samples. Account IDs, resource IDs and IPs are examples, so 
 
 - Vertical scaling is common for databases (RDS, ElastiCache). It has a hardware limit.
 - Horizontal scaling is common for web apps. The app must be able to run on many servers.
+- High availability can be **active** (all AZs serve traffic, like an ASG with a load balancer) or **passive** (a standby waits, like RDS Multi-AZ).
 
 Simple example: replacing one small server with a big one is vertical scaling. Adding four more servers is horizontal scaling. Placing them in two AZs gives high availability.
 
@@ -35,6 +36,7 @@ Simple example: replacing one small server with a big one is vertical scaling. A
 - HTTPS (SSL/TLS) handling in one place.
 - Sticky sessions, many AZs, separate public and private traffic.
 - Managed by AWS: upgrades, maintenance and availability are their job.
+- Works with EC2, Auto Scaling, ECS, ACM, CloudWatch, Route 53, WAF and Global Accelerator.
 
 **Health check** = the load balancer calls a port and path, like HTTP `:80/health`. If the answer is not OK (usually `200`), the target is unhealthy and gets no traffic.
 
@@ -78,9 +80,9 @@ Layer 7. It understands HTTP, so it can look inside the request.
 
 | Condition | Example |
 |---|---|
-| Path | `/users` to group A, `/search` to group B |
-| Host name | `one.example.com` to A, `other.example.com` to B |
-| Query string | `?Platform=Mobile` to A |
+| Path | `/orders` to group A, `/images` to group B |
+| Host name | `shop.example.com` to A, `api.example.com` to B |
+| Query string | `?version=beta` to A |
 | Header, HTTP method, source IP | Special cases |
 
 **Rule actions:** forward to a target group, redirect (HTTP to HTTPS), or send a fixed response (like a 404 text). The rule with the **lowest number** has the highest priority. The default rule is used last.
@@ -214,13 +216,14 @@ An ASG keeps the right number of EC2 instances running.
 - **Scale out** = add. **Scale in** = remove.
 - Registers new instances with the load balancer automatically.
 - Replaces unhealthy instances.
+- Spreads instances evenly over the AZs you choose.
 - The ASG is **free**. You pay for the EC2 instances and other resources.
 
 | Setting | Meaning | Example |
 |---|---|---|
 | Minimum | Never go below | 2 |
-| Desired | How many now | 4 |
-| Maximum | Never go above | 7 |
+| Desired | How many now | 3 |
+| Maximum | Never go above | 6 |
 
 **Launch template** = what to launch: AMI, instance type, user data, EBS, security groups, key pair, IAM role. The old **launch configuration** is deprecated.
 
@@ -237,7 +240,7 @@ An ASG keeps the right number of EC2 instances running.
 | **Target tracking** | Keep a metric near a value, like CPU at 40% | Easiest, use this first |
 | **Step scaling** | Different change for different alarm levels, like +1 or +10 | More control |
 | **Simple scaling** | One alarm, one change, then cooldown | Old way |
-| **Scheduled** | At a fixed time, like Friday 5 PM | Known event |
+| **Scheduled** | At a fixed time, like month end salary processing | Known event |
 | **Predictive** | Uses past data and machine learning to scale before the load | Repeating pattern |
 
 **Good metrics**
