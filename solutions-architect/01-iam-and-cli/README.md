@@ -256,23 +256,9 @@ See also: [02-ec2](../02-ec2/README.md)
 
 ---
 
-## 9. Exam keywords
+## 9. Exam topics
 
-| If the question says | Think |
-|---|---|
-| Data must stay in one country | Choose Region by **compliance** |
-| EC2 needs to read S3 securely | **IAM role** |
-| List all users and their MFA or key status | **Credentials report** |
-| Find unused permissions of a user | **Access Advisor** |
-| Allow and Deny both match | **Deny wins** |
-| Same permissions for many people | **Group** |
-| Protect root user | **MFA**, no access keys, no daily use |
-
-**Traps**
-
-- IAM is global. Do not pick an answer that creates the same user in each Region.
-- Groups cannot be nested.
-- Security groups and IAM groups are totally different things. A security group is a firewall.
+[Exam topics: IAM and CLI](EXAM-TOPICS/README.md)
 
 ---
 
@@ -291,27 +277,7 @@ See also: [02-ec2](../02-ec2/README.md)
 
 ---
 
-## 12. Quick check
-
-1. Charles is in two groups. One allows `s3:DeleteObject`, the other has an explicit deny for it. Can he delete?
-2. An app on EC2 must write to S3. What do you attach?
-3. Which tool shows users who have not turned on MFA?
-4. Can you put the group `devs` inside the group `all-staff`?
-5. A French company must keep data in France. What decides the Region?
-
-<details>
-<summary>Answers</summary>
-
-1. No. Explicit deny always wins.
-2. An IAM role with permission to write to that bucket.
-3. IAM credentials report.
-4. No. Groups contain only users.
-5. Compliance.
-</details>
-
----
-
-## 13. Glossary
+## 12. Glossary
 
 | Term | Definition | Simple version |
 |---|---|---|
