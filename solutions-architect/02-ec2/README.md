@@ -337,21 +337,9 @@ Uptime continues and does not start from zero. This shows the OS was only frozen
 
 ---
 
-## 13. Exam keywords
+## 13. Exam topics
 
-| If the question says | Think |
-|---|---|
-| Cheapest, can be interrupted, batch | **Spot** |
-| Database running all the time for 3 years | **Reserved** or **Savings Plan** |
-| Steady use but instance family may change | **Convertible RI** or Compute Savings Plan |
-| Existing per socket or per core license | **Dedicated Host** |
-| Must have capacity in one AZ, short event | **Capacity Reservation** |
-| Lowest latency between instances | **Cluster** placement group |
-| Kafka, Cassandra, Hadoop | **Partition** placement group |
-| Max 7 critical instances per AZ | **Spread** placement group |
-| Site is timing out | **Security group** |
-| Fixed private IP for failover | **ENI** |
-| Run script at first launch | **User data** |
+[Exam topics: EC2](EXAM-TOPICS/README.md)
 
 ---
 
@@ -365,29 +353,7 @@ Uptime continues and does not start from zero. This shows the OS was only frozen
 
 ---
 
-## 15. Quick check
-
-1. A nightly image processing job can restart if it stops. Cheapest option?
-2. You terminated Spot Instances but new ones keep starting. Why?
-3. The browser says connection refused on port 80. Is it the security group?
-4. A company has Windows licenses counted per physical core. Which option?
-5. Which placement group suits a 100 node Cassandra cluster?
-6. What are the three main conditions on the root volume for Hibernate?
-
-<details>
-<summary>Answers</summary>
-
-1. Spot.
-2. The Spot request is persistent and still active. Cancel the request first.
-3. Probably not. Traffic reached the instance, but the web server is not running.
-4. Dedicated Host.
-5. Partition.
-6. It must be EBS, encrypted, and big enough to hold the RAM.
-</details>
-
----
-
-## 16. Glossary
+## 15. Glossary
 
 | Term | Definition | Simple version |
 |---|---|---|
