@@ -82,7 +82,7 @@ AMI = Amazon Machine Image. It has the OS, software and settings needed to launc
 
 Put heavy software in the AMI and small settings in user data. This helps a lot with Auto Scaling.
 
-See also: [04-elb-and-asg.md](04-elb-and-asg.md)
+See also: [04-elb-and-asg](../04-elb-and-asg/README.md)
 
 ---
 
@@ -258,89 +258,7 @@ hello world
 
 ---
 
-## 12. Lab: encrypt a volume and check the snapshot is private (30 min)
-
-Run in CloudShell in `ap-south-1`. Your IDs will be different.
-
-**Part A: Is encryption on by default?**
-
-```console
-$ aws ec2 get-ebs-encryption-by-default --query EbsEncryptionByDefault
-false
-```
-
-If it says `true`, the next volume will already be encrypted. That is good for real life, but you will not see the "unencrypted" step.
-
-**Part B: Unencrypted volume and snapshot**
-
-```console
-$ aws ec2 create-volume --size 1 --volume-type gp3 --availability-zone ap-south-1a --query "[VolumeId,Encrypted]"
-[
-    "vol-0aaa1111bbbb2222c",
-    false
-]
-
-$ aws ec2 create-snapshot --volume-id vol-0aaa1111bbbb2222c --description "lab plain" --query "[SnapshotId,Encrypted]"
-[
-    "snap-0plain11112222333",
-    false
-]
-
-$ aws ec2 wait snapshot-completed --snapshot-ids snap-0plain11112222333
-```
-
-The last command prints nothing. It only waits until the snapshot is ready.
-
-**Part C: Encrypted copy and new volume in another AZ**
-
-```console
-$ aws ec2 copy-snapshot --source-region ap-south-1 --source-snapshot-id snap-0plain11112222333 --encrypted --description "lab encrypted"
-{
-    "SnapshotId": "snap-0enc444455556666"
-}
-
-$ aws ec2 wait snapshot-completed --snapshot-ids snap-0enc444455556666
-
-$ aws ec2 create-volume --snapshot-id snap-0enc444455556666 --volume-type gp3 --availability-zone ap-south-1b --query "[VolumeId,Encrypted,AvailabilityZone]"
-[
-    "vol-0ddd3333eeee4444f",
-    true,
-    "ap-south-1b"
-]
-```
-
-In one go you encrypted the data **and** moved it from AZ a to AZ b.
-
-**Part D: Is the snapshot public?**
-
-```console
-$ aws ec2 describe-snapshot-attribute --snapshot-id snap-0enc444455556666 --attribute createVolumePermission --query CreateVolumePermissions
-[]
-```
-
-`[]` means it is private. If you ever see `"Group": "all"`, the snapshot is **public**.
-
-```console
-$ aws ec2 enable-snapshot-block-public-access --state block-all-sharing
-{
-    "State": "block-all-sharing"
-}
-```
-
-Now nobody can make a snapshot public in this Region by mistake.
-
-**Clean up**
-
-```console
-$ aws ec2 delete-volume --volume-id vol-0aaa1111bbbb2222c
-$ aws ec2 delete-volume --volume-id vol-0ddd3333eeee4444f
-$ aws ec2 delete-snapshot --snapshot-id snap-0plain11112222333
-$ aws ec2 delete-snapshot --snapshot-id snap-0enc444455556666
-```
-
----
-
-## 13. Quick check
+## 12. Quick check
 
 1. Your instance in AZ a failed. How do you use its EBS data in AZ b?
 2. You terminated an instance that had a root volume and one extra volume, with default settings. What is left?
@@ -360,7 +278,7 @@ $ aws ec2 delete-snapshot --snapshot-id snap-0enc444455556666
 
 ---
 
-## 14. Glossary
+## 13. Glossary
 
 | Term | Definition | Simple version |
 |---|---|---|
