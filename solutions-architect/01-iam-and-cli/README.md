@@ -184,7 +184,7 @@ $ aws sts get-caller-identity
 {
     "UserId": "AIDACKCEVSQ6C2EXAMPLE",
     "Account": "111122223333",
-    "Arn": "arn:aws:iam::111122223333:user/admin-user"
+    "Arn": "arn:aws:iam::111122223333:user/aqib_dec"
 }
 ```
 
@@ -196,9 +196,9 @@ $ aws iam list-users
     "Users": [
         {
             "Path": "/",
-            "UserName": "admin-user",
+            "UserName": "aqib_dec",
             "UserId": "AIDACKCEVSQ6C2EXAMPLE",
-            "Arn": "arn:aws:iam::111122223333:user/admin-user",
+            "Arn": "arn:aws:iam::111122223333:user/aqib_dec",
             "CreateDate": "2026-12-25T06:10:00+00:00"
         }
     ]
@@ -229,7 +229,7 @@ A user is like a permanent staff ID card. A role is like a visitor pass that exp
 
 **Exam tip:** "EC2 or Lambda needs access to another AWS service" = **IAM role**. Any option that stores access keys on the server is wrong.
 
-See also: [02-ec2.md](02-ec2.md)
+See also: [02-ec2](../02-ec2/README.md)
 
 ---
 
@@ -285,90 +285,9 @@ See also: [02-ec2.md](02-ec2.md)
 
 ---
 
-## 11. Lab: least privilege and AccessDenied (45 min)
+## 11. Lab
 
-**Goal:** a user can read one S3 bucket and do nothing else.
-
-**Part A: Secure the account (console)**
-
-1. Sign in as root. Turn on MFA in **Security credentials**. Check that root has no access keys.
-2. Root > **Account** > activate **IAM user and role access to billing information**.
-3. **Billing and Cost Management > Budgets** > create a **Zero spend budget** and a monthly budget of $5.
-4. Create the user `admin-user` in a group `admins` with `AdministratorAccess`. Turn on MFA for it. Sign out of root and use this user from now on.
-
-**Part B: Create the bucket and file (CloudShell, as admin)**
-
-Bucket names are unique in the world, so change the number at the end.
-
-```console
-$ aws s3 mb s3://saa-lab-iam-84721
-make_bucket: saa-lab-iam-84721
-
-$ echo "hello" > hello.txt
-$ aws s3 cp hello.txt s3://saa-lab-iam-84721/
-upload: ./hello.txt to s3://saa-lab-iam-84721/hello.txt
-```
-
-**Part C: Create the policy and user (console)**
-
-IAM > Policies > Create policy > JSON. Name it `LabReadOneBucket`.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "ListThisBucket",
-      "Effect": "Allow",
-      "Action": "s3:ListBucket",
-      "Resource": "arn:aws:s3:::saa-lab-iam-84721"
-    },
-    {
-      "Sid": "ReadObjects",
-      "Effect": "Allow",
-      "Action": "s3:GetObject",
-      "Resource": "arn:aws:s3:::saa-lab-iam-84721/*"
-    }
-  ]
-}
-```
-
-`ListBucket` works on the **bucket** ARN. `GetObject` works on the **objects**, so it needs `/*`.
-Missing the `/*` is a very common mistake. It gives AccessDenied on `GetObject`.
-
-Create the user `lab-s3-reader` without console access, attach `LabReadOneBucket`, then create an access key for CLI use.
-
-**Part D: Test it (your laptop)**
-
-```console
-$ aws configure --profile lab
-AWS Access Key ID [None]: <lab user key>
-AWS Secret Access Key [None]: <lab user secret>
-Default region name [None]: ap-south-1
-Default output format [None]: json
-
-$ aws s3 ls s3://saa-lab-iam-84721 --profile lab
-2026-12-25 12:05:10          6 hello.txt
-
-$ aws s3 rm s3://saa-lab-iam-84721/hello.txt --profile lab
-delete failed: s3://saa-lab-iam-84721/hello.txt An error occurred (AccessDenied) when calling the DeleteObject operation: User: arn:aws:iam::111122223333:user/lab-s3-reader is not authorized to perform: s3:DeleteObject on resource: "arn:aws:s3:::saa-lab-iam-84721/hello.txt" because no identity-based policy allows the s3:DeleteObject action
-```
-
-Read the error in this order: **who** (`user/lab-s3-reader`), **what** (`s3:DeleteObject`), **on which** (`hello.txt`), **why** (no policy allows it, so implicit deny).
-
-**Part E: Audit**
-
-IAM > **Credential report** > Download. Check the columns `mfa_active` and `access_key_1_active` for each user.
-
-**Clean up (as admin)**
-
-```console
-$ aws s3 rb s3://saa-lab-iam-84721 --force
-delete: s3://saa-lab-iam-84721/hello.txt
-remove_bucket: saa-lab-iam-84721
-```
-
-Delete the access key, the user `lab-s3-reader` and the policy `LabReadOneBucket`.
+[Explicit Deny wins over admin](LAB-iam-explicit-deny/README.md)
 
 ---
 
